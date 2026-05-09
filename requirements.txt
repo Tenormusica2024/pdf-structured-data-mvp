@@ -1,0 +1,16 @@
+# PDF structured data MVP dependencies
+#
+# Policy:
+# - No hosted API dependency
+# - No account registration
+# - No model download
+# - No external exe dependency
+# - Intended for approved wheelhouse / internal PyPI installation
+#
+# Versions below match the 2026-05-09 public-PDF PoC environment.
+
+pdfplumber==0.11.9
+pdfminer.six==20251230
+pypdf==6.10.2
+pypdfium2==5.8.0
+Pillow

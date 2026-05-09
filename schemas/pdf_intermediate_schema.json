@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curiosity-wiki.local/schemas/pdf_intermediate_schema.json",
+  "title": "PDF Intermediate Structure",
+  "type": "object",
+  "required": ["source_file", "source_hash", "generated_at", "parser", "pdf", "pages"],
+  "additionalProperties": true,
+  "properties": {
+    "source_file": { "type": "string" },
+    "source_hash": { "type": "string", "minLength": 16 },
+    "generated_at": { "type": "string" },
+    "parser": {
+      "type": "object",
+      "required": ["name", "version", "components"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "components": { "type": "object" }
+      }
+    },
+    "pdf": {
+      "type": "object",
+      "required": ["page_count", "metadata"],
+      "additionalProperties": true,
+      "properties": {
+        "page_count": { "type": "integer", "minimum": 0 },
+        "metadata": { "type": "object" }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "bbox": {
+      "type": ["array", "null"],
+      "items": { "type": ["number", "null"] },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "page": {
+      "type": "object",
+      "required": ["page", "width", "height", "text_blocks", "words", "tables", "images", "warnings"],
+      "additionalProperties": true,
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "width": { "type": ["number", "null"] },
+        "height": { "type": ["number", "null"] },
+        "text_blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/text_block" }
+        },
+        "words": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/word" }
+        },
+        "tables": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/table" }
+        },
+        "images": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/image" }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "text_block": {
+      "type": "object",
+      "required": ["id", "text", "bbox", "block_type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^p[0-9]+-b[0-9]+$" },
+        "text": { "type": "string" },
+        "bbox": { "$ref": "#/$defs/bbox" },
+        "block_type": { "type": "string" },
+        "word_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "word": {
+      "type": "object",
+      "required": ["id", "text", "bbox"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^p[0-9]+-w[0-9]+$" },
+        "text": { "type": "string" },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["id", "bbox", "rows", "cells", "quality"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^p[0-9]+-t[0-9]+$" },
+        "bbox": { "$ref": "#/$defs/bbox" },
+        "rows": { "type": "array" },
+        "cells": { "type": "array" },
+        "quality": { "type": "object" },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["id", "path", "bbox"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^p[0-9]+-img[0-9]+$" },
+        "path": { "type": ["string", "null"] },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      }
+    }
+  }
+}
